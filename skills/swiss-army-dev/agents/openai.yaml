@@ -1,0 +1,4 @@
+interface:
+  display_name: "Swiss Army Dev"
+  short_description: "Debug, implement, and verify existing project changes"
+  default_prompt: "Use $swiss-army-dev to handle this technical task in the existing project."

@@ -1,14 +1,23 @@
 # Swiss Army Dev
 
-Skill do codziennej pracy w istniejących projektach: diagnozowania błędów, bugfixów i mniejszych funkcjonalności. Wymagania biznesowe dostarcza użytkownik. Agent rozpoznaje technologię i konwencje projektu, implementuje rozwiązanie i przekazuje je do niezależnej weryfikacji.
+Repozytorium zawiera dwa narzędzia do codziennej pracy w istniejących projektach:
 
-Instrukcje skilla są po angielsku; agent odpowiada w języku rozmowy. Skill nie wymaga dodatkowego pluginu ani własnego serwera.
+- **`swiss-army-dev`** — przenośny skill do diagnozowania błędów, bugfixów i mniejszych funkcjonalności. Działa w wielu agentach przez format [Agent Skills](https://agentskills.io/).
+- **`domain-driven-dev`** — agent dla OpenCode z orkiestratorem i czterema subagentami: planerem, testerem, integratorem i niezależnym tłumaczem kodu. Wymusza Domain-Driven Design w kodzie domenowym, testy przed implementacją oraz weryfikację, czy kod samodokumentuje biznesowy use-case. Infrastruktura używa uznanych wzorców IaC zamiast sztucznego DDD.
+
+Instrukcje obu narzędzi są po angielsku; agent odpowiada w języku rozmowy. Nie wymagają dodatkowego pluginu ani własnego serwera.
 
 Repozytorium: [wkukielczak/skills-swiss-army-dev](https://github.com/wkukielczak/skills-swiss-army-dev). Adres SSH: `git@github.com:wkukielczak/skills-swiss-army-dev.git`.
 
-## Zgodne środowiska
+## Skill swiss-army-dev
 
-Wszystkie poniższe narzędzia korzystają z tych samych instrukcji w [SKILL.md](skills/swiss-army-dev/SKILL.md) w formacie [Agent Skills](https://agentskills.io/). Plik [openai.yaml](skills/swiss-army-dev/agents/openai.yaml) zawiera tylko opcjonalne ustawienia interfejsu Codexa.
+Skill do diagnozowania błędów, bugfixów i mniejszych funkcjonalności w istniejących projektach. Wymagania biznesowe dostarcza użytkownik. Agent rozpoznaje technologię i konwencje projektu, implementuje rozwiązanie i przekazuje je do niezależnej weryfikacji.
+
+Instrukcje znajdują się w [SKILL.md](skills/swiss-army-dev/SKILL.md). Plik [openai.yaml](skills/swiss-army-dev/agents/openai.yaml) zawiera tylko opcjonalne ustawienia interfejsu Codexa.
+
+### Zgodne środowiska
+
+Wszystkie poniższe narzędzia korzystają z tych samych instrukcji w [SKILL.md](skills/swiss-army-dev/SKILL.md) w formacie [Agent Skills](https://agentskills.io/).
 
 | Środowisko | Opcja instalatora |
 |---|---|
@@ -21,7 +30,7 @@ Wszystkie poniższe narzędzia korzystają z tych samych instrukcji w [SKILL.md]
 
 W przykładach instalacji lokalnej i z GitHuba zostaw tylko opcje `-a` dla wybranych narzędzi. Możesz podać kilka naraz, np. `-a github-copilot -a opencode`. [Instalator skills](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) dobierze katalogi docelowe.
 
-## Instalacja lokalna
+### Instalacja lokalna
 
 Potrzebujesz Node.js, npm i Git. Wymagania aktualnej wersji CLI sprawdzisz w [dokumentacji skills](https://github.com/vercel-labs/skills). Używaj aktualnej wspieranej wersji Node.js.
 
@@ -38,7 +47,7 @@ Instalacja domyślnie dotyczy bieżącego projektu. Dodaj `-g`, aby zainstalowa�
 
 Na macOS/Linux telemetrię wyłączysz przez `export DISABLE_TELEMETRY=1`. Ustawienie obowiązuje w danej sesji powłoki. Instalator może zapisać katalogi skilli i plik blokady w projekcie docelowym.
 
-## Instalacja z GitHuba
+### Instalacja z GitHuba
 
 Po udostępnieniu repozytorium na GitHubie wykonaj w katalogu projektu docelowego:
 
@@ -53,7 +62,7 @@ Nie trzeba publikować pakietu npm ani dodawać skilla do centralnego repozytori
 
 Źródła: [instalacja i opcje](https://github.com/vercel-labs/skills/blob/main/docs/commands.md), [format skilla](https://github.com/vercel-labs/skills/blob/main/docs/creating-skills.md), [telemetria](https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md).
 
-## Użycie
+### Użycie
 
 Po instalacji rozpocznij nową sesję agenta w projekcie. Wywołaj skill przez mechanizm dostępny w danym agencie lub wskaż go w poleceniu, np.:
 
@@ -77,7 +86,7 @@ Po implementacji autor uruchamia własne sprawdzenia. Następnie osobny agent cz
 
 Skill nie nadaje agentowi uprawnień do delegacji ani publikowania zmian; obowiązują możliwości i ograniczenia używanego środowiska. Notatki pozostają w rozmowie, chyba że potrzebny jest plik do przekazania albo o niego poprosisz.
 
-## Aktualizacja i usuwanie
+### Aktualizacja i usuwanie
 
 Po instalacji z GitHuba:
 
@@ -89,8 +98,115 @@ npx skills remove swiss-army-dev
 
 Dla instalacji globalnej użyj odpowiednich opcji `-g` opisanych przez `npx skills <komenda> --help`. Lokalną kopię po zmianach odśwież, ponawiając instalację ze ścieżki. Nie edytuj zainstalowanej kopii jako źródła skilla.
 
-## Pierwsze próby
+### Pierwsze próby
 
 Zacznij od małego projektu z działającymi testami. Poproś o samą diagnozę znanego błędu, potem o naprawę i niezależne sprawdzenie. Porównaj efekt z kryteriami w [scenariuszach testowych](docs/testing.md). Zapisuj rzeczywiście wykonane próby i ograniczenia, zamiast traktować sam poprawny format skilla jako dowód skuteczności.
 
 Wykonane sprawdzenia i pozostałe ograniczenia opisuje [raport walidacji](docs/validation-results.md).
+
+## Agent domain-driven-dev (OpenCode)
+
+Agent dla OpenCode V2 do codziennej pracy z kodem i infrastrukturą. Składa się z agenta głównego (orkiestratora) i czterech wyspecjalizowanych subagentów oraz towarzyszącego skilla z zasadami pracy.
+
+### Jak działa
+
+1. **Planer** czyta intencję i kod projektu, tworzy założenia, proponuje model domenowy i wzorce oraz zadaje pytania, które są niezbędne do poprawnego wdrożenia. Orkiestrator zadaje je użytkownikowi i przekazuje odpowiedzi planerowi.
+2. Gdy plan jest gotowy, **tester** tworzy testy akceptacyjne odpowiadające kryteriom biznesowym. Dla nowego zachowania testy mają najpierw nie przechodzić z powodu braku implementacji.
+3. **Integrator** wdraża kod domenowy, aplikacyjny lub infrastrukturalny zgodnie z planem i uruchamia testy. Nie może osłabiać ani usuwać testów testera.
+4. **Tłumacz kodu** czyta wyłącznie kod produkcyjny/infrastrukturalny, bez planu, testów i intencji użytkownika, i własnymi słowami rekonstruuje use-case, pojęcia domenowe, niezmienniki i wzorce. Orkiestrator porównuje ten opis z planem.
+5. Jeśli tłumacz pominie lub przekłamie istotny element use-case, orkiestrator przekazuje rozbieżności najpierw testerowi (uzupełnienie testów), potem integratorowi (poprawka kodu), a następnie uruchamia świeżą, niezależną lekturę kodu. Pętla trwa do zgodności albo do uczciwego zgłoszenia blokady.
+
+Agent nie wymaga zatwierdzania planu po wyjaśnieniu braków — po odpowiedziach na blokujące pytania działa autonomicznie. Kod domenowy i aplikacyjny jest modelowany zgodnie z DDD i używa języka biznesowego. Kod infrastruktury (Terraform, Docker, CI, wdrożenia) używa uznanych wzorców IaC, a nie sztucznie przeniesionego DDD. Każda nietrywialna decyzja projektowa ma wskazany wzorzec i uzasadnienie; jeśli żaden wzorzec nie pasuje, planer wraca do założeń biznesowych. Agent nie wykonuje commitów, push ani wdrożeń bez polecenia.
+
+### Instalacja
+
+Potrzebujesz OpenCode V2 oraz powłoki do uruchomienia instalatora (PowerShell na Windows albo bash na macOS/Linux). Instalator kopiuje agentów i skill z tego repozytorium do katalogu OpenCode:
+
+- projektowo: `<projekt>/.opencode/agents/domain-driven-dev/` oraz `<projekt>/.opencode/skills/domain-driven-dev/`;
+- globalnie: `~/.config/opencode/agents/domain-driven-dev/` oraz `~/.config/opencode/skills/domain-driven-dev/`.
+
+#### Instalacja lokalna (z tego repozytorium)
+
+Uruchom w katalogu projektu docelowego (podstaw rzeczywistą ścieżkę do tego repo):
+
+```powershell
+pwsh -File 'C:\sciezka\skills-swiss-army-dev\scripts\install-domain-driven-dev.ps1'
+```
+
+Na Windows możesz też użyć wbudowanego Windows PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File 'C:\sciezka\skills-swiss-army-dev\scripts\install-domain-driven-dev.ps1'
+```
+
+Aby wskazać projekt bez zmiany katalogu bieżącego, dodaj `-ProjectPath 'C:\sciezka\do\projektu'`. Aby zainstalować globalnie dla użytkownika, dodaj `-Global`.
+
+Na macOS/Linux:
+
+```bash
+bash /sciezka/skills-swiss-army-dev/scripts/install-domain-driven-dev.sh --project /sciezka/do/projektu
+```
+
+Pomiń `--project`, jeśli uruchamiasz skrypt w katalogu projektu docelowego. Dodaj `--global` (lub `-g`), aby zainstalować globalnie.
+
+#### Instalacja z GitHuba
+
+Sklonuj repozytorium w wybrane miejsce i uruchom instalator w katalogu projektu docelowego:
+
+```powershell
+git clone https://github.com/wkukielczak/skills-swiss-army-dev.git C:\narzedzia\skills-swiss-army-dev
+cd C:\sciezka\do\projektu
+pwsh -File 'C:\narzedzia\skills-swiss-army-dev\scripts\install-domain-driven-dev.ps1'
+```
+
+Na macOS/Linux analogicznie użyj `scripts/install-domain-driven-dev.sh`. Nie ma osobnego pakietu npm dla agentów OpenCode; instalator kopiuje pliki agentów i skilla. Sam skill można też zainstalować przez `npx skills add ... --skill domain-driven-dev -a opencode`, ale to nie zainstaluje plików agentów OpenCode.
+
+### Użycie
+
+1. Po instalacji otwórz nową sesję OpenCode w projekcie (jeśli sesja była już otwarta, OpenCode wykryje zmiany automatycznie; możesz też użyć `/reload`).
+2. Wybierz agenta **`domain-driven-dev`** z listy agentów w OpenCode albo uruchom CLI:
+
+```powershell
+opencode run --agent domain-driven-dev "Dodaj możliwość anulowania opłaconego zamówienia. Anulowanie jest dozwolone tylko przed wysyłką i musi zwolnić rezerwację magazynową."
+```
+
+Przykładowe polecenia w sesji:
+
+```text
+Dodaj do koszyka regułę: klient może użyć tylko jednego kodu rabatowego na zamówienie.
+Kod rabatowy jest przypisany do koszyka, a jego usunięcie przywraca pierwotną cenę.
+
+Dodaj moduł Terraform dla nowego środowiska stagingowego. Użyj istniejących modułów,
+zachowaj separację stanu i opisz, jak będzie wyglądał plan i weryfikacja.
+
+Dodaj walidację adresu dostawy dla rynku niemieckiego. Jeśli brakuje wymaganych danych,
+zwróć błąd domenowy z listą brakujących pól i dodaj odpowiednie testy.
+```
+
+Orkiestrator sam poprosi o brakujące informacje biznesowe. Podaj wymagania i przykłady zachowania; nie musisz wskazywać wzorców ani pisać planu. Po zakończeniu otrzymasz raport z:
+
+- podsumowaniem use-case i zmienionych plików;
+- zastosowanymi decyzjami DDD/wzorców;
+- faktycznie uruchomionymi testami i ich wynikami;
+- wynikiem niezależnej lektury tłumacza kodu;
+- statusem **verified** albo **incomplete** wraz z ograniczeniami.
+
+Agent dziedziczy model wybrany w sesji OpenCode. Jeśli chcesz przypisać konkretne modele poszczególnym rolom, możesz dopisać pole `model` we frontmatterze odpowiednich plików w `.opencode/agents/domain-driven-dev/` zgodnie z [dokumentacją agentów OpenCode](https://opencode.ai/docs/agents/).
+
+### Aktualizacja i usuwanie
+
+Aby zaktualizować lokalną kopię po zmianach w repozytorium, ponownie uruchom instalator. Zastępuje on tylko katalogi `domain-driven-dev` zarządzane przez instalator, więc własne modyfikacje w tych katalogach zostaną nadpisane — wprowadzaj je w repozytorium źródłowym albo poza tymi katalogami.
+
+Usunięcie instalacji projektowej:
+
+```powershell
+pwsh -File 'C:\sciezka\skills-swiss-army-dev\scripts\install-domain-driven-dev.ps1' -Uninstall
+```
+
+Na macOS/Linux:
+
+```bash
+bash /sciezka/skills-swiss-army-dev/scripts/install-domain-driven-dev.sh --uninstall
+```
+
+Dodaj `-Global` (PowerShell) lub `--global` (bash), aby usunąć instalację globalną. Jeśli instalowałeś sam skill przez `npx skills add`, usuń go przez `npx skills remove domain-driven-dev`.

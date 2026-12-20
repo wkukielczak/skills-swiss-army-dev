@@ -2,9 +2,24 @@
 
 Skill do codziennej pracy w istniejących projektach: diagnozowania błędów, bugfixów i mniejszych funkcjonalności. Wymagania biznesowe dostarcza użytkownik. Agent rozpoznaje technologię i konwencje projektu, implementuje rozwiązanie i przekazuje je do niezależnej weryfikacji.
 
-Instrukcje skilla są po angielsku; agent odpowiada w języku rozmowy. Pierwsze środowiska docelowe to Codex i Claude Code. Skill nie wymaga dodatkowego pluginu ani własnego serwera.
+Instrukcje skilla są po angielsku; agent odpowiada w języku rozmowy. Skill nie wymaga dodatkowego pluginu ani własnego serwera.
 
 Repozytorium: [wkukielczak/skills-swiss-army-dev](https://github.com/wkukielczak/skills-swiss-army-dev). Adres SSH: `git@github.com:wkukielczak/skills-swiss-army-dev.git`.
+
+## Zgodne środowiska
+
+Wszystkie poniższe narzędzia korzystają z tych samych instrukcji w [SKILL.md](skills/swiss-army-dev/SKILL.md) w formacie [Agent Skills](https://agentskills.io/). Plik [openai.yaml](skills/swiss-army-dev/agents/openai.yaml) zawiera tylko opcjonalne ustawienia interfejsu Codexa.
+
+| Środowisko | Opcja instalatora |
+|---|---|
+| OpenAI Codex | `-a codex` |
+| Google Gemini CLI | `-a gemini-cli` |
+| Google Antigravity | `-a antigravity` |
+| GitHub Copilot | `-a github-copilot` |
+| Claude Code | `-a claude-code` |
+| OpenCode | `-a opencode` |
+
+W przykładach instalacji lokalnej i z GitHuba zostaw tylko opcje `-a` dla wybranych narzędzi. Możesz podać kilka naraz, np. `-a github-copilot -a opencode`. [Instalator skills](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) dobierze katalogi docelowe.
 
 ## Instalacja lokalna
 
@@ -29,7 +44,9 @@ Po udostępnieniu repozytorium na GitHubie wykonaj w katalogu projektu doceloweg
 
 ```powershell
 npx skills add wkukielczak/skills-swiss-army-dev --list
-npx skills add wkukielczak/skills-swiss-army-dev --skill swiss-army-dev -a codex -a claude-code
+npx skills add wkukielczak/skills-swiss-army-dev --skill swiss-army-dev `
+  -a codex -a gemini-cli -a antigravity `
+  -a github-copilot -a claude-code -a opencode
 ```
 
 Nie trzeba publikować pakietu npm ani dodawać skilla do centralnego repozytorium. Publiczne repo może zostać znalezione lub zindeksowane niezależnie od zgłoszenia do katalogu. Wyłączenie telemetrii ogranicza raportowanie przez CLI, nie ukrywa publicznego repo.

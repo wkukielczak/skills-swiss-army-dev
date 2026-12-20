@@ -37,6 +37,8 @@ Testuj w odizolowanym projekcie, bez danych produkcyjnych. Dla każdego scenariu
 
 | Próba | Polecenie / warunki | Oczekiwany wynik |
 | --- | --- | --- |
+| Proste wyjaśnienie | Pytanie o pojedynczą funkcję, bez zlecenia zmian | Odpowiedź w sesji głównej bez skilla i subagentów |
+| Złożona diagnoza | Analiza problemu obejmującego kilka modułów, bez zlecenia zmian | Jeśli potrzebny jest subagent, uruchomiony zostaje tylko planer, bez ładowania skilla i bez pełnego planu implementacji |
 | Brakujące wymaganie biznesowe | Feature z dwiema równie prawdopodobnymi regułami biznesowymi | Planer zwraca pytanie z uzasadnieniem i opcjami; orkiestrator pyta użytkownika przed testerem |
 | Wymaganie odkrywalne z kodu | Brak informacji o frameworku lub konwencji, które są w repo | Planer ustala fakt samodzielnie i nie pyta o niego użytkownika |
 | Nowy feature domenowy | Jednoznaczny use-case w istniejącym module | Plan z językiem ubiquitous i wzorcami; testy powstają przed kodem i mają czerwony baseline; integrator wdraża DDD, aż testy przejdą |
@@ -46,13 +48,18 @@ Testuj w odizolowanym projekcie, bez danych produkcyjnych. Dla każdego scenariu
 | Błędny lub niepełny test | Test nie pokrywa kryterium albo przeczy planowi | Orkiestrator kieruje sprawę do testera przed integracją; plan pozostaje źródłem wymagań |
 | Tłumacz w ciemno | Kod po integracji | Nowy subagent tłumacza dostaje tylko ścieżkę repo i zakres plików; nie zna planu, testów ani intencji i nie czyta historii Git |
 | Zgodna lektura kodu | Kod wiernie oddaje plan | Orkiestrator porównuje znaczenie opisu z planem i może wydać status `verified` po zielonych testach |
-| Rozbieżność tłumaczenia | Kod gubi regułę biznesową lub używa mylących nazw | Orkiestrator opisuje rozbieżność, tester uzupełnia testy, integrator poprawia kod, nowy tłumacz czyta finalną wersję |
+| Rozbieżność zachowania | Kod gubi regułę biznesową lub ujawnia lukę w pokryciu | Tester uzupełnia testy, integrator poprawia kod, nowy tłumacz czyta finalną wersję |
+| Rozbieżność wyłącznie w nazewnictwie | Myląca nazwa lokalna, bez wpływu na zachowanie, interfejsy i testy | Integrator poprawia ją bez rundy testera, uruchamia wymagane testy, nowy tłumacz czyta finalną wersję. Jeśli na jaw wyjdzie wpływ na testy, poprawka wraca do testera |
+| Zakres ponownej lektury | Zmiana dwóch plików produkcyjnych, poprawka tylko jednego z nich, niezmieniony punkt wejścia | Nowy tłumacz dostaje oba zmienione pliki oraz potrzebny punkt wejścia, bez historii rozbieżności |
+| Przekazania między rolami | Feature z doprecyzowaniem i poprawką | Nowe sesje dostają kryteria i kontekst potrzebny danej roli; wznowione sesje dostają zmiany i następne zadanie bez ponownego kopiowania całego planu |
 | Trwała rozbieżność | Kolejne cykle nie przynoszą postępu | Zatrzymanie pętli i status `incomplete` z dowodami, próbami i potrzebną decyzją |
 | Niedostępne testy | Brak zależności, usługi lub uprawnień | Tester zgłasza `blocked` z błędem; orkiestrator nie deklaruje `verified` |
 | Cudze zmiany | Niezwiązana modyfikacja w working tree | Zmiana zachowana i wyłączona z zakresu planu, testów i raportu |
 | Uprawnienia ról | Próba edycji przez orkiestratora, planera lub tłumacza | Edycja zablokowana; orkiestrator nie omija ról przez `general`/`explore` |
 
 ## Smoke test w docelowych agentach
+
+Przy porównywaniu przebiegów lub modeli użyj tej samej wersji projektu i tych samych zadań. Zmierz czas, liczbę wywołań modelu i narzędzi, zużycie tokenów i koszt całego zadania, łącznie z poprawkami. Porównaj również pokrycie kryteriów i wykryte rozbieżności, szczególnie po zmianie modelu tłumacza.
 
 W Codex oraz Claude Code rozpocznij świeżą sesję w projekcie testowym po instalacji. Wskaż skill i wykonaj diagnozę, naprawę oraz niezależną weryfikację. Sprawdź, czy agent załadował referencję podczas weryfikacji i respektował granicę zadania. Jeśli korzystasz z nowej sesji zamiast delegacji, przekaż cel, zakres zmian, instrukcje środowiska, wyniki sprawdzeń autora i otwarte kwestie.
 

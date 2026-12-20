@@ -110,11 +110,15 @@ Agent dla OpenCode V2 do codziennej pracy z kodem i infrastrukturą. Składa si�
 
 ### Jak działa
 
+Proste pytania i diagnozy orkiestrator obsługuje bez ładowania skilla. Przy złożonej diagnozie może skorzystać z planera. Pełny przebieg uruchamia przy zadaniach wymagających zmian:
+
 1. **Planer** czyta intencję i kod projektu, tworzy założenia, proponuje model domenowy i wzorce oraz zadaje pytania, które są niezbędne do poprawnego wdrożenia. Orkiestrator zadaje je użytkownikowi i przekazuje odpowiedzi planerowi.
 2. Gdy plan jest gotowy, **tester** tworzy testy akceptacyjne odpowiadające kryteriom biznesowym. Dla nowego zachowania testy mają najpierw nie przechodzić z powodu braku implementacji.
 3. **Integrator** wdraża kod domenowy, aplikacyjny lub infrastrukturalny zgodnie z planem i uruchamia testy. Nie może osłabiać ani usuwać testów testera.
 4. **Tłumacz kodu** czyta wyłącznie kod produkcyjny/infrastrukturalny, bez planu, testów i intencji użytkownika, i własnymi słowami rekonstruuje use-case, pojęcia domenowe, niezmienniki i wzorce. Orkiestrator porównuje ten opis z planem.
-5. Jeśli tłumacz pominie lub przekłamie istotny element use-case, orkiestrator przekazuje rozbieżności najpierw testerowi (uzupełnienie testów), potem integratorowi (poprawka kodu), a następnie uruchamia świeżą, niezależną lekturę kodu. Pętla trwa do zgodności albo do uczciwego zgłoszenia blokady.
+5. Jeśli tłumacz wykryje problem z zachowaniem, pokryciem lub kontraktem testów, rozbieżność trafia najpierw do testera, potem do integratora. Poprawkę samej nazwy lub struktury orkiestrator może skierować bezpośrednio do integratora, jeśli zachowanie i kontrakt testów nie ulegną zmianie. W obu przypadkach integrator ponownie uruchamia wymagane testy, a świeży tłumacz czyta pełny aktualny zakres produkcyjny zadania.
+
+Każda rola dostaje tylko potrzebny jej kontekst. W kolejnej rundzie planer, tester i integrator dostają zmiany i następne zadanie w swoich dotychczasowych sesjach.
 
 Agent nie wymaga zatwierdzania planu po wyjaśnieniu braków — po odpowiedziach na blokujące pytania działa autonomicznie. Kod domenowy i aplikacyjny jest modelowany zgodnie z DDD i używa języka biznesowego. Kod infrastruktury (Terraform, Docker, CI, wdrożenia) używa uznanych wzorców IaC, a nie sztucznie przeniesionego DDD. Każda nietrywialna decyzja projektowa ma wskazany wzorzec i uzasadnienie; jeśli żaden wzorzec nie pasuje, planer wraca do założeń biznesowych. Agent nie wykonuje commitów, push ani wdrożeń bez polecenia.
 
@@ -191,7 +195,22 @@ Orkiestrator sam poprosi o brakujące informacje biznesowe. Podaj wymagania i pr
 - wynikiem niezależnej lektury tłumacza kodu;
 - statusem **verified** albo **incomplete** wraz z ograniczeniami.
 
-Agent dziedziczy model wybrany w sesji OpenCode. Jeśli chcesz przypisać konkretne modele poszczególnym rolom, możesz dopisać pole `model` we frontmatterze odpowiednich plików w `.opencode/agents/domain-driven-dev/` zgodnie z [dokumentacją agentów OpenCode](https://opencode.ai/docs/agents/).
+### Modele poszczególnych ról
+
+Domyślnie subagenci dziedziczą model sesji. Aby wypróbować tańszy model testera bez zmiany modelu planera, integratora i tłumacza, dodaj poniższy wpis do projektowego `.opencode/opencode.jsonc`. Podstaw identyfikator modelu dostępnego u skonfigurowanego dostawcy. Instalator nie nadpisuje tego pliku.
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "domain-driven-dev-tester": {
+      "model": "provider/model"
+    }
+  }
+}
+```
+
+W ten sam sposób można skonfigurować `domain-driven-dev-planner`, `domain-driven-dev-integrator` lub `domain-driven-dev-translator`. Porównaj koszt i czas całego zadania, łącznie z poprawkami, oraz wyniki [scenariuszy testowych](docs/testing.md#agent-domain-driven-dev-zachowanie). Przed zmianą modelu tłumacza sprawdź, czy wykrywa te same celowo wprowadzone rozbieżności.
 
 ### Aktualizacja i usuwanie
 

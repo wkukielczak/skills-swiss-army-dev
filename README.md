@@ -9,6 +9,22 @@ Instrukcje obu narzędzi są po angielsku; agent odpowiada w języku rozmowy. Ni
 
 Repozytorium: [wkukielczak/skills-swiss-army-dev](https://github.com/wkukielczak/skills-swiss-army-dev). Adres SSH: `git@github.com:wkukielczak/skills-swiss-army-dev.git`.
 
+## Instalator pakietów
+
+Z lokalnej kopii repozytorium uruchom `scripts/install.ps1` (PowerShell) lub `scripts/install.sh` (Bash). Wybierz pakiet i klienta, np. `swiss-army-dev` dla Codexa lub Claude Code. Instalator tego skilla używa `npx skills`, więc wymaga Node.js i npm; obsługuje [identyfikatory klientów CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) i może używać współdzielonego katalogu `.agents/skills`.
+
+```powershell
+pwsh -File 'C:\sciezka\skills-swiss-army-dev\scripts\install.ps1' -Package swiss-army-dev -Target codex -ProjectPath 'C:\sciezka\do\projektu'
+```
+
+```bash
+bash /sciezka/skills-swiss-army-dev/scripts/install.sh --package swiss-army-dev --target claude-code --project /sciezka/do/projektu
+```
+
+Pomiń `-ProjectPath` / `--project`, aby użyć bieżącego katalogu, albo dodaj `-Global` / `--global` dla instalacji użytkownika. Aby zaktualizować pakiet, ponów polecenie instalacji; aby go usunąć, dodaj `-Uninstall` / `--uninstall` z tym samym pakietem, klientem i zakresem.
+
+Pełny `domain-driven-dev` jest dostępny dla OpenCode. Wybierz `-Package domain-driven-dev` / `--package domain-driven-dev`; `opencode` jest wtedy domyślnym klientem i nie potrzeba Node.js. Dotychczasowe skrypty `install-domain-driven-dev.ps1` i `install-domain-driven-dev.sh` nadal działają.
+
 ## Skill swiss-army-dev
 
 Skill do diagnozowania błędów, bugfixów i mniejszych funkcjonalności w istniejących projektach. Wymagania biznesowe dostarcza użytkownik. Agent rozpoznaje technologię i konwencje projektu, implementuje rozwiązanie i przekazuje je do niezależnej weryfikacji.

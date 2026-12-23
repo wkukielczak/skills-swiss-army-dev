@@ -12,7 +12,7 @@ Repozytorium: [wkukielczak/skills-swiss-army-dev](https://github.com/wkukielczak
 
 ## Instalator pakietów
 
-Z lokalnej kopii repozytorium uruchom `scripts/install.ps1` (PowerShell) lub `scripts/install.sh` (Bash). Wybierz pakiet i klienta, np. `swiss-army-dev` dla Codexa lub Claude Code. Instalator tego skilla używa `npx skills`, więc wymaga Node.js i npm; obsługuje [identyfikatory klientów CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) i może używać współdzielonego katalogu `.agents/skills`.
+Z lokalnej kopii repozytorium uruchom `scripts/install.ps1` (PowerShell) lub `scripts/install.sh` (Bash). Wybierz pakiet i klienta, np. `swiss-army-dev` dla Codexa lub `swift-planning` dla OpenCode. Instalator obu skilli używa `npx skills`, więc wymaga Node.js i npm; obsługuje [identyfikatory klientów CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) i może używać współdzielonego katalogu `.agents/skills`.
 
 ```powershell
 pwsh -File 'C:\sciezka\skills-swiss-army-dev\scripts\install.ps1' -Package swiss-army-dev -Target codex -ProjectPath 'C:\sciezka\do\projektu'
@@ -130,7 +130,11 @@ Pomocnik prowadzi jeden plik Markdown na funkcjonalność: zapisuje najbliższą
 W katalogu projektu docelowego zainstaluj skill z lokalnej kopii repozytorium, podstawiając jej ścieżkę:
 
 ```powershell
-npx skills add 'C:\sciezka\skills-swiss-army-dev' --skill swift-planning -a opencode
+pwsh -File 'C:\sciezka\skills-swiss-army-dev\scripts\install.ps1' -Package swift-planning -Target opencode
+```
+
+```bash
+bash /sciezka/skills-swiss-army-dev/scripts/install.sh --package swift-planning --target opencode
 ```
 
 W OpenCode możesz użyć skilla w trybie **Plan**. Poproś wprost o zapis pliku; jego lokalizacja zależy od konwencji projektu i uprawnień agenta. W kolejnej sesji podaj ścieżkę do zapisanego planu.

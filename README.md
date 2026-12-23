@@ -1,11 +1,12 @@
 # Swiss Army Dev
 
-Repozytorium zawiera dwa narzędzia do codziennej pracy w istniejących projektach:
+Repozytorium zawiera trzy narzędzia do codziennej pracy w istniejących projektach:
 
 - **`swiss-army-dev`** — przenośny skill do diagnozowania błędów, bugfixów i mniejszych funkcjonalności. Działa w wielu agentach przez format [Agent Skills](https://agentskills.io/).
+- **[`swift-planning`](#skill-swift-planning)** — skill do planowania funkcjonalności przy zmieniających się wymaganiach. Zapisuje plan i mapę kodu w jednym pliku Markdown, żeby można było wznowić pracę w kolejnej sesji.
 - **`domain-driven-dev`** — agent dla OpenCode z orkiestratorem i czterema subagentami: planerem, testerem, integratorem i niezależnym tłumaczem kodu. Wymusza Domain-Driven Design w kodzie domenowym, testy przed implementacją oraz weryfikację, czy kod samodokumentuje biznesowy use-case. Infrastruktura używa uznanych wzorców IaC zamiast sztucznego DDD.
 
-Instrukcje obu narzędzi są po angielsku; agent odpowiada w języku rozmowy. Nie wymagają dodatkowego pluginu ani własnego serwera.
+Instrukcje narzędzi są po angielsku; agent odpowiada w języku rozmowy. Nie wymagają dodatkowego pluginu ani własnego serwera.
 
 Repozytorium: [wkukielczak/skills-swiss-army-dev](https://github.com/wkukielczak/skills-swiss-army-dev). Adres SSH: `git@github.com:wkukielczak/skills-swiss-army-dev.git`.
 
@@ -119,6 +120,28 @@ Dla instalacji globalnej użyj odpowiednich opcji `-g` opisanych przez `npx skil
 Zacznij od małego projektu z działającymi testami. Poproś o samą diagnozę znanego błędu, potem o naprawę i niezależne sprawdzenie. Porównaj efekt z kryteriami w [scenariuszach testowych](docs/testing.md). Zapisuj rzeczywiście wykonane próby i ograniczenia, zamiast traktować sam poprawny format skilla jako dowód skuteczności.
 
 Wykonane sprawdzenia i pozostałe ograniczenia opisuje [raport walidacji](docs/validation-results.md).
+
+## Skill swift-planning
+
+Skill do planowania funkcjonalności w istniejącym systemie, gdy wymagania biznesowe są ustalane etapami, kontrakt zewnętrzny się zmienia albo część logiki jest ukryta w kodzie legacy. Instrukcje znajdują się w [SKILL.md](skills/swift-planning/SKILL.md).
+
+Pomocnik prowadzi jeden plik Markdown na funkcjonalność: zapisuje najbliższą partię prac i sposób jej sprawdzenia, źródła decyzji i niewiadome, mapę istotnych plików, funkcji, procedur bazodanowych i testów oraz ważne zmiany planu. W kolejnej sesji zaczyna od tego pliku i sprawdza te miejsca, których dotyczą nowe ustalenia. Niezależne pytania może badać równolegle, jeśli środowisko pozwala na delegację; za aktualizację planu odpowiada główny pomocnik.
+
+W katalogu projektu docelowego zainstaluj skill z lokalnej kopii repozytorium, podstawiając jej ścieżkę:
+
+```powershell
+npx skills add 'C:\sciezka\skills-swiss-army-dev' --skill swift-planning -a opencode
+```
+
+W OpenCode możesz użyć skilla w trybie **Plan**. Poproś wprost o zapis pliku; jego lokalizacja zależy od konwencji projektu i uprawnień agenta. W kolejnej sesji podaj ścieżkę do zapisanego planu.
+
+```text
+@swift-planning Zaplanuj obsługę korekt faktur przy niepełnej specyfikacji pośrednika.
+Zapisz plan z mapą kodu i wskaż najbliższy krok, który da się zweryfikować.
+
+@swift-planning Wznów plan z <ścieżka do planu>. Pośrednik zmienił format numeru
+faktury korygowanej. Sprawdź wpływ na plan i zaktualizuj plik.
+```
 
 ## Agent domain-driven-dev (OpenCode)
 

@@ -9,9 +9,9 @@ Usage:
   bash install.sh --package NAME [--target CLIENT] [--project PATH] [--global] [--uninstall]
 
 Options:
-  --package NAME     swiss-army-dev or domain-driven-dev
+  --package NAME     swiss-army-dev, swift-planning, or domain-driven-dev
   --target CLIENT    A skills CLI agent ID (e.g. codex, claude-code, opencode).
-                     Required for swiss-army-dev; defaults to opencode for domain-driven-dev.
+                     Required for swiss-army-dev and swift-planning; defaults to opencode for domain-driven-dev.
   --project PATH     Target project directory (default: current directory)
   --global, -g       Use the current user's global directories
   --uninstall        Remove the selected package
@@ -63,20 +63,20 @@ case "$package" in
     if [[ "$uninstall" -eq 1 ]]; then options+=(--uninstall); fi
     exec bash "$script_dir/install-domain-driven-dev.sh" "${options[@]}"
     ;;
-  swiss-army-dev)
+  swiss-army-dev|swift-planning)
     if [[ ! "$target" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
       echo "Pass a single skills CLI agent ID with --target (e.g. codex)." >&2
       exit 2
     fi
     ;;
   *)
-    echo "Select --package swiss-army-dev or --package domain-driven-dev." >&2
+    echo "Select --package swiss-army-dev, swift-planning, or domain-driven-dev." >&2
     exit 2
     ;;
 esac
 
 if ! command -v npx >/dev/null 2>&1; then
-  echo "swiss-army-dev installation and removal require npx (Node.js and npm)." >&2
+  echo "$package installation and removal require npx (Node.js and npm)." >&2
   exit 1
 fi
 

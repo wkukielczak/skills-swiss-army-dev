@@ -2,10 +2,10 @@
 .SYNOPSIS
 Install, update, or remove a package from this repository.
 .PARAMETER Package
-The package to manage: swiss-army-dev or domain-driven-dev.
+The package to manage: swiss-army-dev, swift-planning, or domain-driven-dev.
 .PARAMETER Target
 A skills CLI agent ID (e.g. codex, claude-code, opencode).
-Required for swiss-army-dev; defaults to opencode for domain-driven-dev.
+Required for swiss-army-dev and swift-planning; defaults to opencode for domain-driven-dev.
 .PARAMETER ProjectPath
 Target project directory. Defaults to the current directory.
 .PARAMETER Global
@@ -15,7 +15,7 @@ Remove the selected package.
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('swiss-army-dev', 'domain-driven-dev')]
+    [ValidateSet('swiss-army-dev', 'domain-driven-dev', 'swift-planning')]
     [string]$Package,
     [string]$Target,
     [string]$ProjectPath = (Get-Location).Path,
@@ -27,7 +27,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 if (-not $Package) {
-    throw 'Select -Package swiss-army-dev or -Package domain-driven-dev.'
+    throw 'Select -Package [package-name].'
 }
 
 if ($Package -eq 'domain-driven-dev') {
@@ -43,18 +43,20 @@ if ($Target -cnotmatch '^[a-z0-9][a-z0-9-]*$') {
     throw 'Pass a single skills CLI agent ID with -Target (e.g. codex).'
 }
 
+$Package = $Package.ToLowerInvariant()
+
 # On Windows, prefer the application shim over npx.ps1.
 $npx = Get-Command npx.cmd, npx -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $npx) {
-    throw 'swiss-army-dev installation and removal require npx (Node.js and npm).'
+    throw "$Package installation and removal require npx (Node.js and npm)."
 }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 if ($Uninstall) {
-    $skillsArgs = @('remove', 'swiss-army-dev')
+    $skillsArgs = @('remove', $Package)
 }
 else {
-    $skillsArgs = @('add', $repoRoot, '--skill', 'swiss-army-dev', '--copy', '--no-gitignore')
+    $skillsArgs = @('add', $repoRoot, '--skill', $Package, '--copy', '--no-gitignore')
 }
 $skillsArgs += @('--agent', $Target, '--yes', '--no-config')
 

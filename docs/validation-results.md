@@ -22,3 +22,16 @@ Pierwsza wersja `swiss-army-dev`, przed utworzeniem repozytorium Git. Próby wyk
 - Nie testowano instalacji z GitHuba: użytkownik nie utworzył jeszcze repozytorium. Po publikacji wykonaj polecenia instalacyjne z README.
 - Nie wykonano jeszcze scenariuszy małego feature'a, brakujących wymagań, niedostępnej usługi testowej, powtarzającej się blokady ani pełnego cyklu poprawek autora po niezależnym review. Nie oceniono zachowania na dużym rzeczywistym projekcie ani przy brudnym drzewie Git.
 - Zasoby i pomocnicze skrypty prób znajdują się w ignorowanym `.tmp/`; nie są częścią instalowanego skilla. Test instalacji używał `--copy`; wariantu dowiązań nie sprawdzano.
+
+# Agent domain-driven-dev — 2026-12-20
+
+Walidacja formatu, instalacji i wykrywania przez OpenCode 2.6.4 na Windows. To nie jest smoke test zachowania z modelem.
+
+| Sprawdzenie | Wynik i dowody |
+| --- | --- |
+| Wykrywanie skilli | `npx skills add . --list` zakończone sukcesem; wykryte dwa skille: `domain-driven-dev` i `swiss-army-dev`. |
+| Instalacja projektowa PowerShell | `scripts/install-domain-driven-dev.ps1 -ProjectPath <izolowany projekt>` skopiował 5 agentów i 3 pliki referencji skilla. Wszystkie 9 plików zgodnych bajtowo (SHA-256) ze źródłem. |
+| Instalacja i deinstalacja PowerShell | `-Uninstall` usunął katalogi `domain-driven-dev` i pozostawił pusty katalog `.opencode`. |
+| Składnia i instalacja bash | `bash -n` bez błędów; w izolowanym katalogu WSL instalacja projektowa, instalacja globalna z podstawionym `HOME` i `--uninstall` zakończone sukcesem. |
+| Konfiguracja OpenCode | `opencode debug agents --standalone` w projekcie testowym zwrócił agenta głównego `domain-driven-dev` oraz czterech subagentów o oczekiwanych nazwach i regułach uprawnień. |
+| Ograniczenie | Nie uruchomiono pełnego przepływu z modelem (planer -> tester -> integrator -> tłumacz) ani scenariuszy zachowania z `docs/testing.md`. Nie sprawdzono instalacji z GitHuba ani globalnej instalacji PowerShell na odizolowanym koncie. |

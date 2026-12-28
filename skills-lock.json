@@ -1,0 +1,11 @@
+{
+  "skills": {
+    "swiss-army-dev": {
+      "computedHash": "b466caf586c23ae51e5c30a73264fd289f99f821da3decc35f4fa0c0bb511552",
+      "installMode": "copy",
+      "source": ".",
+      "sourceType": "local"
+    }
+  },
+  "version": 2
+}
